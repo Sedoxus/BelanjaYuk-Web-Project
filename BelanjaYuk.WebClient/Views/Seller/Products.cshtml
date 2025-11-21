@@ -1,0 +1,656 @@
+﻿@model List<SellerProductViewModel>
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@{
+    ViewData["Title"] = "Manajemen Barang";
+    var apiBaseUrl = ViewBag.ApiBaseUrl as string;
+}
+
+<style>
+    .seller-page-container {
+        max-width: 1100px;
+        margin: 30px auto;
+    }
+
+    .page-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .store-profile-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .store-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 6px;
+        background: #e0e7ff;
+        color: #3730a3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .store-info h1 {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0 0 4px 0;
+    }
+
+    .store-info p {
+        font-size: 13px;
+        color: #6b7280;
+        margin: 0;
+    }
+
+    .btn-primary-solid {
+        padding: 10px 20px;
+        background: var(--primary-color, #3b82f6);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .search-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .product-table-container {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .product-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .product-table th, .product-table td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .product-table th {
+            background: #f9fafb;
+            color: #6b7280;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+    .product-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .product-table-img {
+        width: 40px;
+        height: 40px;
+        border-radius: 4px;
+        object-fit: cover;
+        background: #f3f4f6;
+    }
+
+    .product-name {
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    .product-price {
+        font-weight: 500;
+    }
+
+    .product-stock {
+        font-weight: 500;
+    }
+
+    .action-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 20px;
+        color: #6b7280;
+        margin-right: 10px;
+        transition: all 0.2s ease;
+    }
+
+        .action-btn:hover {
+            color: #3b82f6;
+            transform: scale(1.2);
+        }
+
+        .action-btn.delete:hover {
+            color: #ef4444;
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px;
+    }
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.5);
+        padding-top: 50px;
+    }
+
+    .modal-content {
+        background-color: #fefefe;
+        margin: auto;
+        padding: 25px 30px;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 700px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        position: relative;
+    }
+
+        .modal-content.modal-sm {
+            max-width: 450px;
+            text-align: center;
+            padding-top: 40px;
+        }
+
+    .modal-close {
+        color: #aaa;
+        position: absolute;
+        top: 15px;
+        right: 25px;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+        .modal-close:hover {
+            color: #000;
+        }
+
+    .modal-content h2 {
+        margin-top: 0;
+        font-weight: 600;
+    }
+
+    .modal-content p {
+        font-size: 1.1rem;
+        color: #374151;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+        }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .btn-secondary {
+        padding: 10px 20px;
+        background: #e5e7eb;
+        color: #374151;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-danger {
+        padding: 10px 20px;
+        background: #ef4444;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .image-preview-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 15px;
+    }
+
+    .preview-thumbnail-container {
+        position: relative;
+        width: 100px;
+        height: 100px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #f9fafb;
+        overflow: hidden;
+    }
+
+    .preview-thumbnail {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .remove-image-btn {
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        background: rgba(0,0,0,0.5);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        line-height: 20px;
+        text-align: center;
+        cursor: pointer;
+    }
+</style>
+
+<div class="seller-page-container">
+    <div class="page-toolbar">
+        <div class="store-profile-header">
+            <div class="store-avatar">
+                @(ViewBag.StoreName != null ? ViewBag.StoreName.Substring(0, 2).ToUpper() : "TM")
+            </div>
+            <div class="store-info">
+                <h1>@ViewBag.StoreName</h1>
+                <p>ID Toko: #S-@HttpContextAccessor.HttpContext.Session.GetString("IdUserSeller")?.Substring(0, 5) • Bergabung: @DateTime.Now.Year</p>
+            </div>
+        </div>
+
+        <a asp-action="AddProduct" class="btn-primary-solid">Tambah Barang</a>
+    </div>
+
+    <div class="search-bar">
+        <span>Total produk: @Model.Count</span>
+    </div>
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @ViewBag.ErrorMessage
+        </div>
+    }
+
+    <div class="product-table-container">
+        <table class="product-table">
+            <thead>
+                <tr>
+                    <th>Produk</th>
+                    <th>Harga</th>
+                    <th>Stok</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var product in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="product-info">
+                                    @{
+                                        var imageUrl = product.FirstImage;
+                                        var placeholderUrl = $"https://placehold.co/40x40/f7fafc/667eea?text=...&font=roboto";
+
+                                        // if (!string.IsNullOrEmpty(imageUrl) && imageUrl.StartsWith("/"))
+                                        // {
+                                        //     imageUrl = ViewBag.ApiBaseUrl + imageUrl;
+                                        // }
+                                    }
+                                    <img src="@(string.IsNullOrEmpty(imageUrl) ? placeholderUrl : imageUrl)"
+                                         alt="@product.ProductName"
+                                         class="product-table-img"
+                                         onerror="this.src='@placeholderUrl'; this.onerror=null;" />
+
+                                    <span class="product-name">@product.ProductName</span>
+                                </div>
+                            </td>
+                            <td class="product-price">@string.Format(new System.Globalization.CultureInfo("id-ID"), "{0:C0}", product.Price)</td>
+                            <td class="product-stock">@product.Qty</td>
+                            <td>
+                                <button class="action-btn" title="Edit" onclick="openEditModal('@product.IdProduct')">✏️</button>
+                                <button class="action-btn delete" title="Hapus" onclick="openDeleteModal('@product.IdProduct', '@product.ProductName')">🗑️</button>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state">
+                                <h3>Belum ada produk</h3>
+                                <p>Mulai dengan menekan tombol "Tambah Barang" di atas.</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeEditModal()">&times;</span>
+        <h2>Edit Barang</h2>
+
+        <form id="editForm" enctype="multipart/form-data">
+            <input type="hidden" id="edit-IdProduct" name="IdProduct" />
+            <input type="hidden" id="edit-ImagesToDelete" name="ImagesToDelete" />
+
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label for="edit-ProductName">Nama Barang</label>
+                    <input type="text" id="edit-ProductName" name="ProductName" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-IdCategory">Kategori</label>
+                    <select id="edit-IdCategory" name="IdCategory" required>
+                        <option value="">-- Memuat Kategori --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-Price">Harga (IDR)</label>
+                    <input type="number" id="edit-Price" name="Price" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-DiscountPercentage">Diskon (%)</label>
+                    <input type="number" id="edit-DiscountPercentage" name="DiscountPercentage" />
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-Stock">Stok</label>
+                    <input type="number" id="edit-Stock" name="Stock" required />
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="edit-ProductDesc">Deskripsi Barang</label>
+                    <textarea id="edit-ProductDesc" name="ProductDesc"></textarea>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Gambar Saat Ini</label>
+                    <div id="existing-images-preview" class="image-preview-list">
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="edit-NewImages">Tambah/Ganti Gambar</label>
+                    <input type="file" id="edit-NewImages" name="NewImages" multiple accept="image/jpeg, image/png" />
+                    <div id="new-images-preview" class="image-preview-list">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="closeEditModal()">Batal</button>
+                <button type="submit" class="btn-primary-solid">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="deleteModal" class="modal">
+    <div class="modal-content modal-sm">
+        <span class="modal-close" onclick="closeDeleteModal()">&times;</span>
+        <h2>Hapus Produk</h2>
+        <p>Apakah Anda yakin ingin menghapus produk <br />"<strong id="delete-product-name"></strong>"?</p>
+        <p style="font-size: 0.9rem; color: #6b7280;">Aksi ini tidak bisa dibalikkan!</p>
+
+        <div class="form-actions" style="justify-content: center;">
+            <button type="button" class="btn-secondary" onclick="closeDeleteModal()">
+                Batal</C>
+                <button type="button" id="confirm-delete-btn" class="btn-danger">Ya, Hapus</button>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        const editModal = document.getElementById('editModal');
+        const deleteModal = document.getElementById('deleteModal');
+        const editForm = document.getElementById('editForm');
+        const existingImagesPreview = document.getElementById('existing-images-preview');
+        const newImagesPreview = document.getElementById('new-images-preview');
+        const newImagesInput = document.getElementById('edit-NewImages');
+        const imagesToDeleteInput = document.getElementById('edit-ImagesToDelete');
+
+        let imagesToDeleteList = [];
+
+        function openDeleteModal(id, name) {
+            document.getElementById('delete-product-name').textContent = name;
+            document.getElementById('confirm-delete-btn').onclick = () => handleConfirmDelete(id);
+            deleteModal.style.display = 'block';
+        }
+
+        function closeDeleteModal() {
+            deleteModal.style.display = 'none';
+        }
+
+        async function handleConfirmDelete(id) {
+            try {
+                const response = await fetch(`@apiBaseUrl/api/Products/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    alert('Produk berhasil dihapus.');
+                    closeDeleteModal();
+                    location.reload();
+                } else {
+                    const error = await response.json();
+                    alert(`Gagal menghapus: ${error.message || 'Error tidak diketahui'}`);
+                    closeDeleteModal();
+                }
+            } catch (err) {
+                console.error('Error delete:', err);
+                alert('Gagal terhubung ke server untuk menghapus.');
+                closeDeleteModal();
+            }
+        }
+
+        function closeEditModal() {
+            editModal.style.display = 'none';
+        }
+
+        async function openEditModal(id) {
+
+            editForm.reset();
+            existingImagesPreview.innerHTML = '';
+            newImagesPreview.innerHTML = '';
+            imagesToDeleteList = [];
+            imagesToDeleteInput.value = '';
+            editModal.style.display = 'block';
+
+            try {
+                const categoriesPromise = fetch(`@apiBaseUrl/api/Categories`);
+                const productPromise = fetch(`@apiBaseUrl/api/Products/${id}`);
+                const [catResponse, prodResponse] = await Promise.all([categoriesPromise, productPromise]);
+
+                if (!catResponse.ok) throw new Error('Gagal memuat kategori');
+                if (!prodResponse.ok) throw new Error('Gagal memuat data produk');
+
+                const categories = await catResponse.json();
+                const product = await prodResponse.json();
+
+                const categorySelect = document.getElementById('edit-IdCategory');
+                categorySelect.innerHTML = '<option value="">-- Pilih Kategori --</option>'; // Clear
+                categories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.idCategory;
+                    option.textContent = cat.categoryName;
+                    if (cat.idCategory === product.idCategory) {
+                        option.selected = true;
+                    }
+                    categorySelect.appendChild(option);
+                });
+
+                document.getElementById('edit-IdProduct').value = product.idProduct;
+                document.getElementById('edit-ProductName').value = product.productName;
+                document.getElementById('edit-ProductDesc').value = product.productDesc;
+                document.getElementById('edit-Price').value = product.price;
+                document.getElementById('edit-Stock').value = product.stock;
+
+                const discountPercent = (product.discount && product.price) ? (product.discount / product.price) * 100 : 0;
+                document.getElementById('edit-DiscountPercentage').value = Math.round(discountPercent);
+
+                if (product.productImages && product.productImages.length > 0) {
+                    product.productImages.forEach(img => {
+                        const imgContainer = document.createElement('div');
+                        imgContainer.className = 'preview-thumbnail-container';
+
+                        const imgTag = document.createElement('img');
+                        imgTag.className = 'preview-thumbnail';
+                        let imgSrc = img.productImage;
+                        if (imgSrc && imgSrc.startsWith("/")) {
+                            imgSrc = `@apiBaseUrl${imgSrc}`;
+                        }
+                        imgTag.src = imgSrc;
+
+                        const removeBtn = document.createElement('button');
+                        removeBtn.type = 'button';
+                        removeBtn.className = 'remove-image-btn';
+                        removeBtn.textContent = '×';
+                        removeBtn.onclick = () => {
+                            imagesToDeleteList.push(img.idProductImages);
+                            imagesToDeleteInput.value = JSON.stringify(imagesToDeleteList);
+                            imgContainer.remove();
+                        };
+
+                        imgContainer.appendChild(imgTag);
+                        imgContainer.appendChild(removeBtn);
+                        existingImagesPreview.appendChild(imgContainer);
+                    });
+                }
+
+            } catch (err) {
+                console.error('Error opening edit modal:', err);
+                alert('Gagal memuat data untuk edit.');
+                closeEditModal();
+            }
+        }
+
+        newImagesInput.addEventListener('change', () => {
+            newImagesPreview.innerHTML = ''; 
+            const files = newImagesInput.files;
+            for (const file of files) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const imgContainer = document.createElement('div');
+                    imgContainer.className = 'preview-thumbnail-container';
+                    const imgTag = document.createElement('img');
+                    imgTag.className = 'preview-thumbnail';
+                    imgTag.src = e.target.result;
+                    imgContainer.appendChild(imgTag);
+                    newImagesPreview.appendChild(imgContainer);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        editForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(editForm);
+            const id = formData.get('IdProduct');
+
+            const idUserSeller = '@HttpContextAccessor.HttpContext.Session.GetString("IdUserSeller")';
+            if (!idUserSeller) {
+                alert('Sesi Anda telah berakhir. Silakan login kembali.');
+                return;
+            }
+           
+            formData.append('IdUserSeller', idUserSeller);
+            formData.append('ImagesToDelete', JSON.stringify(imagesToDeleteList));
+
+            try {
+                const response = await fetch(`@apiBaseUrl/api/Products/${id}`, {
+                    method: 'PUT',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    alert('Produk berhasil diperbarui.');
+                    closeEditModal();
+                    location.reload();
+                } else {
+                    const error = await response.json();
+                    alert(`Gagal memperbarui: ${error.message || 'Error tidak diketahui'}`);
+                }
+            } catch (err) {
+                console.error('Error submit edit:', err);
+                alert('Gagal terhubung ke server untuk memperbarui.');
+            }
+        });
+
+    </script>
+}

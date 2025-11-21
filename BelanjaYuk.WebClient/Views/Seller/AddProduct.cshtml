@@ -1,0 +1,293 @@
+﻿@model BelanjaYuk.WebClient.Models.ProductAddViewModel
+@{
+    ViewData["Title"] = "Tambah Barang";
+}
+
+<style>
+    .add-product-container {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 30px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e5e7eb;
+    }
+
+    .form-header h1 {
+        font-size: 24px;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 25px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="number"],
+        .form-group input[type="file"],
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .form-group input[readonly] {
+            background-color: #f3f4f6;
+            cursor: not-allowed;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+    .form-text {
+        font-size: 13px;
+        color: #6b7280;
+        margin-top: 6px;
+    }
+
+    .text-danger {
+        font-size: 13px;
+        font-weight: 500;
+        color: #ef4444;
+        margin-top: 6px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .btn-secondary {
+        padding: 10px 20px;
+        background: #e5e7eb;
+        color: #374151;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-primary-solid {
+        padding: 10px 20px;
+        background: var(--primary-color, #3b82f6);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .alert-danger {
+        background: #fee2e2;
+        color: #b91c1c;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border: 1px solid #fca5a5;
+        grid-column: 1 / -1;
+    }
+
+    .image-preview-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px; 
+        margin-top: 15px;
+    }
+
+    .image-preview-item {
+        position: relative;
+        width: 100px; 
+        height: 100px; 
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #f9fafb;
+        overflow: hidden; 
+    }
+
+    .preview-thumbnail {
+        width: 100%;
+        height: 100%;
+        object-fit: cover; 
+        object-position: center;
+    }
+
+    #file-list li {
+        font-size: 14px;
+        color: #374151;
+    }
+</style>
+
+<div class="add-product-container">
+    <div class="form-header">
+        <h1>Tambah Barang</h1>
+    </div>
+
+    <form asp-action="AddProduct" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="form-grid">
+
+            @if (ViewBag.ErrorMessage != null)
+            {
+                <div class="alert alert-danger" role="alert">
+                    @ViewBag.ErrorMessage
+                </div>
+            }
+
+            <div class="form-group">
+                <label asp-for="ProductName"></label>
+                <input asp-for="ProductName" class="form-control" placeholder="Contoh: Headset Bluetooth ZX" />
+                <span asp-validation-for="ProductName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="IdCategory"></label>
+                <select asp-for="IdCategory"
+                        asp-items="Model.CategoryOptions"
+                        class="form-control">
+                    <option value="">-- Pilih Kategori --</option>
+                </select>
+                <span asp-validation-for="IdCategory" class="text-danger"></span>
+            </div>
+
+            <div class="form-group full-width">
+                <label asp-for="ProductDesc"></label>
+                <textarea asp-for="ProductDesc" class="form-control" placeholder="Tuliskan detail produk, fitur, bahan, ukuran, garansi, dsb."></textarea>
+                <span asp-validation-for="ProductDesc" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Price"></label>
+                <input asp-for="Price" id="price" type="number" step="100" class="form-control" placeholder="289000" />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="DiscountPercentage"></label>
+                <input asp-for="DiscountPercentage" id="discountPercent" type="number" step="1" min="0" class="form-control" placeholder="0" />
+                <span asp-validation-for="DiscountPercentage" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Qty"></label>
+                <input asp-for="Qty" type="number" min="0" class="form-control" placeholder="10" />
+                <span asp-validation-for="Qty" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Harga Setelah Diskon</label>
+                <input id="finalPrice" type="text" class="form-control" value="Rp 0" readonly />
+                <p class="form-text">Akan terisi otomatis.</p>
+            </div>
+
+            <div class="form-group full-width">
+                <label asp-for="Images"></label>
+                <input asp-for="Images" type="file" multiple accept="image/jpeg, image/png" class="form-control" id="fileUpload" />
+                <p class="form-text">Format: JPG/PNG, maksimal 2MB per foto.</p>
+                <div id="image-preview-list" class="image-preview-list">
+                </div>
+                <span asp-validation-for="Images" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a asp-action="Products" class="btn-secondary">Batal</a>
+            <button type="submit" class="btn-primary-solid">Simpan</button>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const priceInput = document.getElementById('price');
+            const discountInput = document.getElementById('discountPercent');
+            const finalPriceDisplay = document.getElementById('finalPrice');
+            const fileUpload = document.getElementById('fileUpload');
+
+            // --- FUNGSI UNTUK HARGA ---
+            function calculateFinalPrice() {
+                const price = parseFloat(priceInput.value) || 0;
+                const discount = parseFloat(discountInput.value) || 0;
+
+                let finalPrice = price;
+                if (discount > 0 && discount < 100) {
+                    finalPrice = price - (price * (discount / 100));
+                }
+
+                finalPriceDisplay.value = new Intl.NumberFormat('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR',
+                    minimumFractionDigits: 0
+                }).format(finalPrice);
+            }
+            function updateImagePreview() {
+                const imagePreviewList = document.getElementById('image-preview-list');
+
+                imagePreviewList.innerHTML = '';
+
+                if (fileUpload.files.length > 0) {
+                    for (let i = 0; i < fileUpload.files.length; i++) {
+                        const file = fileUpload.files[i];
+
+                        const previewItem = document.createElement('div');
+                        previewItem.className = 'image-preview-item';
+
+                        const img = document.createElement('img');
+                        img.className = 'preview-thumbnail';
+                        img.alt = file.name;
+
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            img.src = e.target.result;
+                        }
+
+                        reader.readAsDataURL(file);
+
+                        previewItem.appendChild(img);
+                        imagePreviewList.appendChild(previewItem);
+                    }
+                }
+            }
+
+            priceInput.addEventListener('input', calculateFinalPrice);
+            discountInput.addEventListener('input', calculateFinalPrice);
+            fileUpload.addEventListener('change', updateImagePreview); 
+
+            calculateFinalPrice();
+        });
+    </script>
+}

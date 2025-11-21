@@ -1,0 +1,481 @@
+﻿@model List<OrderViewModel>
+@{
+    ViewData["Title"] = "Riwayat Pesanan";
+}
+
+<style>
+    :root {
+        --primary-color: #3b82f6;
+        --secondary-color: #764ba2;
+        --danger-color: #ef4444;
+        --text-color: #1f2937;
+        --subtext-color: #6b7280;
+        --border-color: #e5e7eb;
+        --bg-light: #f9fafb;
+    }
+
+    body {
+        background-color: var(--bg-light);
+    }
+
+    .order-history-container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 20px;
+        min-height: 80vh;
+    }
+
+    .page-header {
+        font-size: 24px;
+        font-weight: 600;
+        color: var(--text-color);
+        margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+        font-size: 15px;
+        color: var(--subtext-color);
+        margin-bottom: 24px;
+    }
+
+    .filter-bar {
+        background: #fff;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .filter-group label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--subtext-color);
+    }
+
+    .filter-group input[type="date"] {
+        padding: 8px 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    .btn-apply-filter {
+        padding: 8px 20px;
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        align-self: flex-end; 
+    }
+
+    .order-card {
+        background: #fff;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+    }
+
+    .order-card-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--bg-light);
+    }
+
+    .invoice-number {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    .order-total {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+
+    .order-item {
+        display: flex;
+        gap: 16px;
+        padding: 20px;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .order-card-content .order-item:last-child {
+        border-bottom: none;
+    }
+
+    .item-image-wrapper {
+        width: 60px;
+        height: 60px;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        flex-shrink: 0;
+        background: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .item-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .item-details {
+        flex-grow: 1;
+    }
+
+    .item-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text-color);
+        margin: 0 0 4px 0;
+    }
+
+    .item-price {
+        font-size: 14px;
+        color: var(--subtext-color);
+    }
+
+    .review-section {
+        margin-top: 16px;
+        border-top: 1px dashed var(--border-color);
+        padding-top: 16px;
+    }
+
+    .review-section h4 {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-color);
+        margin: 0 0 10px 0;
+    }
+
+    .rating-stars {
+        font-size: 24px;
+        color: #e5e7eb;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .rating-stars > .star {
+        display: inline-block;
+        transition: color 0.1s ease-in-out;
+    }
+
+    .rating-stars:hover > .star {
+        color: #f59e0b;
+    }
+
+    .rating-stars > .star:hover ~ .star {
+        color: #e5e7eb;
+    }
+
+    .rating-stars > .star.selected {
+        color: #f59e0b;
+    }
+
+    .comment-box {
+        width: 100%;
+        min-height: 80px;
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        font-size: 14px;
+        margin-top: 10px;
+        resize: vertical;
+    }
+
+    .comment-counter {
+        font-size: 12px;
+        color: var(--subtext-color);
+        text-align: right;
+    }
+
+    .review-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .btn-submit-review {
+        padding: 8px 16px;
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s, opacity 0.2s;
+    }
+
+    .btn-submit-review:disabled {
+        background-color: #d1d5db;
+        cursor: not-allowed;
+    }
+
+    .btn-processing {
+        background-color: #f59e0b;
+    }
+
+    .btn-success {
+        background-color: #28a745;
+    }
+
+    .btn-delete-review {
+        padding: 8px 16px;
+        background: none;
+        color: var(--danger-color);
+        border: 1px solid var(--danger-color);
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .empty-state-text {
+        font-size: 18px;
+        color: var(--subtext-color);
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="order-history-container">
+    <h1 class="page-header">Riwayat Pesanan</h1>
+    <p class="page-subtitle">Lihat transaksi yang sudah selesai dan beri ulasan per produk.</p>
+
+    <form asp-action="Index" method="get">
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label for="startDate">Dari</label>
+                <input type="date" id="startDate" name="startDate" value="@ViewBag.StartDate" />
+            </div>
+            <div class="filter-group">
+                <label for="endDate">Sampai</label>
+                <input type="date" id="endDate" name="endDate" value="@ViewBag.EndDate" />
+            </div>
+            <button type="submit" class="btn-apply-filter">Terapkan</button>
+        </div>
+    </form>
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @ViewBag.ErrorMessage
+        </div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        foreach (var order in Model.OrderByDescending(o => o.TransactionDate))
+        {
+            <div class="order-card">
+                <div class="order-card-header">
+                    <span class="invoice-number">@order.InvoiceNumber</span>
+                    <span class="order-total">@string.Format(new System.Globalization.CultureInfo("id-ID"), "{0:C0}", order.FinalPrice)</span>
+                </div>
+                <div class="order-card-content">
+                    @foreach (var item in order.Items)
+                    {
+                        <div class="order-item">
+                            <div class="item-image-wrapper">
+                                @{
+                                    var imageUrl = item.Product?.FirstImage ?? string.Empty;
+                                    var placeholderText = System.Net.WebUtility.UrlEncode(item.ProductName.Length > 10 ? item.ProductName.Substring(0, 10) + "..." : item.ProductName);
+                                    var placeholderUrl = $"https://placehold.co/60x60/f8f9fa/6b7280?text={placeholderText}";
+                                }
+                                <img src="@imageUrl"
+                                     alt="@item.ProductName"
+                                     class="item-image"
+                                     onerror="this.onerror=null; this.src='@placeholderUrl';" />
+                            </div>
+                            <div class="item-details">
+                                <h3 class="item-name">@item.ProductName</h3>
+                                <div class="item-price">
+                                    @item.Qty x @string.Format(new System.Globalization.CultureInfo("id-ID"), "{0:C0}", item.PriceProduct)
+                                </div>
+
+                                <div class="review-section">
+                                    <h4>Tuliskan rating produk</h4>
+                                    <div class="rating-stars" data-item-id="@item.IdBuyerTransactionDetail">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <span class="star @(item.Rating.HasValue && item.Rating >= i ? "selected" : "")" data-value="@i">★</span>
+                                        }
+                                    </div>
+                                    <textarea class="comment-box"
+                                  placeholder="Tuliskan ulasan Anda..."
+                                  maxlength="1000">@item.RatingComment</textarea>
+                                    <p class="comment-counter">0/1000</p>
+                                    <div class="review-actions">
+                                        @if (item.Rating.HasValue)
+                                        {
+                                            <button type="button" class="btn-delete-review" disabled>Ulasan Terkirim</button>
+                                        }
+                                        <button type="button"
+                                                class="btn-submit-review"
+                                                data-transaction-detail-id="@item.IdBuyerTransactionDetail"
+                                                data-product-id="@item.Product?.IdProduct"
+                                                onclick="submitReview(this)"
+                                                @(item.Rating.HasValue ? "disabled" : "")>
+                                            Kirim Ulasan
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+    else if (ViewBag.ErrorMessage == null)
+    {
+        <div class="empty-state">
+            <div class="empty-state-text">Anda belum memiliki riwayat pesanan.</div>
+            <a href="@Url.Action("Index", "Home")" class="btn-apply-filter" style="text-decoration:none;">Mulai Belanja</a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            initReviewInteractions();
+        });
+
+        function initReviewInteractions() {
+            document.querySelectorAll('.review-section').forEach(section => {
+                const starsContainer = section.querySelector('.rating-stars');
+                const submitButton = section.querySelector('.btn-submit-review');
+                const textarea = section.querySelector('.comment-box');
+                const charCountSpan = section.querySelector('.comment-counter');
+                const allStars = starsContainer.querySelectorAll('.star');
+
+                const updateCharCount = () => {
+                    const currentLength = textarea.value.length;
+                    charCountSpan.textContent = `${currentLength}/1000`;
+                };
+
+                textarea.addEventListener('input', updateCharCount);
+                updateCharCount(); 
+                if (submitButton.disabled) {
+                    starsContainer.style.pointerEvents = 'none';
+                    textarea.disabled = true;
+                    return;
+                }
+
+                allStars.forEach(star => {
+                    star.addEventListener('click', () => {
+                        const value = parseInt(star.dataset.value);
+                        
+                        submitButton.dataset.rating = value;
+
+                        allStars.forEach(s => {
+                            if (parseInt(s.dataset.value) <= value) {
+                                s.classList.add('selected');
+                            } else {
+                                s.classList.remove('selected');
+                            }
+                        });
+                    });
+                });
+            });
+        }
+
+        async function submitReview(button) {
+            const section = button.closest('.review-section');
+            const transactionDetailId = button.dataset.transactionDetailId;
+            const productId = button.dataset.productId;
+            const rating = button.dataset.rating;
+            const comment = section.querySelector('.comment-box').value;
+
+            if (!rating) {
+                alert('Mohon berikan rating bintang terlebih dahulu.');
+                return;
+            }
+            if (comment.trim() === '') {
+                alert('Mohon tuliskan ulasan Anda.');
+                return;
+            }
+            if (comment.length > 1000) {
+                alert('Ulasan terlalu panjang. Maksimal 1000 karakter.');
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = 'Mengirim...';
+            button.classList.add('btn-processing');
+
+            try {
+                const payload = {
+                    IdBuyerTransactionDetail: transactionDetailId,
+                    IdProduct: productId,
+                    Rating: parseInt(rating),
+                    RatingComment: comment
+                };
+
+                const response = await fetch('@Url.Action("SubmitReview", "Order")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        alert('Ulasan berhasil dikirim!');
+                        button.textContent = 'Ulasan Terkirim ✅';
+                        button.classList.remove('btn-processing');
+                        button.classList.add('btn-success');
+
+                        section.querySelector('.comment-box').disabled = true;
+                        section.querySelector('.rating-stars').style.pointerEvents = 'none';
+                    } else {
+                        throw new Error(result.message || 'Gagal mengirim ulasan dari API.');
+                    }
+                } else {
+                     throw new Error(`Respon server: ${response.status} ${response.statusText}`);
+                }
+            } catch (error) {
+                console.error('Error submitting review:', error);
+                alert('Terjadi kesalahan teknis: ' + error.message);
+                button.textContent = 'Kirim Ulasan';
+                button.disabled = false;
+                button.classList.remove('btn-processing');
+            }
+        }
+    </script>
+}
+

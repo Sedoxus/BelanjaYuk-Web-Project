@@ -1,0 +1,407 @@
+﻿@model List<ProductHomeViewModel>
+@{
+    ViewData["Title"] = "Beranda";
+}
+
+<style>
+    .hero-banner {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 60px 40px;
+        border-radius: 15px;
+        margin: 30px auto;
+        max-width: 1400px;
+        text-align: center;
+    }
+
+        .hero-banner h1 {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .hero-banner p {
+            font-size: 18px;
+            opacity: 0.95;
+            margin-bottom: 25px;
+        }
+
+    .hero-promo {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 10px 20px;
+        border-radius: 25px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .category-filter {
+        max-width: 1400px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+
+    .category-tabs {
+        display: flex;
+        gap: 15px;
+        overflow-x: auto;
+        padding: 10px 0;
+    }
+
+    .category-tab {
+        background: white;
+        border: 2px solid #e5e5e5;
+        color: #4a5568;
+        padding: 10px 25px;
+        border-radius: 25px;
+        cursor: pointer;
+        white-space: nowrap;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .category-tab:hover {
+        border-color: #667eea;
+        color: #667eea;
+        background: #f7fafc;
+    }
+
+    .category-tab.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: #667eea;
+    }
+
+    .products-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .section-title {
+        font-size: 28px;
+        font-weight: 600;
+        color: #2d3748;
+    }
+
+    .view-all {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s ease;
+    }
+
+        .view-all:hover {
+            color: #764ba2;
+        }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 20px;
+    }
+
+    .product-card {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 15px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+        .product-card:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            transform: translateY(-5px);
+        }
+
+    .product-image {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: #f7fafc;
+        margin-bottom: 12px;
+        color: #667eea;
+        text-align: center;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .product-category {
+        font-size: 12px;
+        color: #667eea;
+        font-weight: 600;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+    }
+
+    .product-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 10px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .product-price {
+        font-size: 20px;
+        font-weight: 700;
+        color: #667eea;
+        margin-bottom: 12px;
+    }
+
+    .product-description {
+        font-size: 13px;
+        color: #718096;
+        margin-bottom: 10px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 38px;
+    }
+
+    .btn-add-cart {
+        width: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-add-cart:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-add-cart:disabled {
+        background: #cbd5e0;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .alert {
+        max-width: 1400px;
+        margin: 20px auto;
+        padding: 15px 20px;
+        border-radius: 8px;
+    }
+
+    .alert-success {
+        background-color: #e6ffe6;
+        color: green;
+        border: 1px solid green;
+    }
+
+    .alert-danger {
+        background-color: #fee;
+        color: red;
+        border: 1px solid red;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+    .empty-state-icon {
+        font-size: 80px;
+        margin-bottom: 20px;
+    }
+
+    .empty-state-text {
+        font-size: 20px;
+        color: #718096;
+    }
+
+    .product-rating {
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #718096;
+        font-size: 13px;
+    }
+
+    .stars-outer {
+        position: relative;
+        display: inline-block;
+        color: #cbd5e0;
+    }
+
+    .stars-inner {
+        position: absolute;
+        top: 0;
+        left: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        color: #f59e0b;
+    }
+
+    .rating-count {
+        margin-left: 4px;
+    }
+
+
+    @@media (max-width: 768px) {
+        .hero-banner {
+            padding: 40px 20px;
+        }
+
+        .hero-banner h1 {
+            font-size: 28px;
+        }
+
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+        }
+    }
+</style>
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <div class="alert alert-success">@ViewBag.SuccessMessage</div>
+}
+@if (ViewBag.ErrorMessage != null)
+{
+    <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+}
+
+<div class="hero-banner">
+    <div class="hero-promo">🎉 Promo Spesial Bulan Ini</div>
+    <h1>Belanja jadi mudah, cepat, dan hemat</h1>
+    <p>Nikmati pengalaman belanja online terbaik dengan berbagai pilihan produk berkualitas</p>
+</div>
+
+<div class="category-filter">
+    <div class="category-tabs">
+        <a href="@Url.Action("Index", "Home")" class="category-tab @(ViewBag.SelectedCategory == null ? "active" : "")">
+            Semua
+        </a>
+        <a href="@Url.Action("Index", "Home", new { category = "Elektronik" })" class="category-tab @(ViewBag.SelectedCategory == "Elektronik" ? "active" : "")">
+            Elektronik
+        </a>
+        <a href="@Url.Action("Index", "Home", new { category = "Fashion" })" class="category-tab @(ViewBag.SelectedCategory == "Fashion" ? "active" : "")">
+            Fashion
+        </a>
+        <a href="@Url.Action("Index", "Home", new { category = "Peralatan Rumah" })" class="category-tab @(ViewBag.SelectedCategory == "Peralatan Rumah" ? "active" : "")">
+            Peralatan Rumah
+        </a>
+        <a href="@Url.Action("Index", "Home", new { category = "Olahraga" })" class="category-tab @(ViewBag.SelectedCategory == "Olahraga" ? "active" : "")">
+            Olahraga
+        </a>
+        <a href="@Url.Action("Index", "Home", new { category = "Minuman" })" class="category-tab @(ViewBag.SelectedCategory == "Minuman" ? "active" : "")">
+            Minuman
+        </a>
+    </div>
+</div>
+
+<div class="products-container">
+    @if (Model != null && Model.Any())
+    {
+        <div class="products-grid">
+            @foreach (var product in Model)
+            {
+                <div class="product-card">
+
+                    @{
+                        var imageUrl = product.ProductImages?.FirstOrDefault()?.ProductImage ?? string.Empty;
+                        var placeholderUrl = $"https://placehold.co/220x180/f7fafc/667eea?text={product.ProductName}";
+                        Console.WriteLine(imageUrl);
+                    }
+
+                    <img src="@(string.IsNullOrEmpty(imageUrl) ? placeholderUrl : imageUrl)"
+                         alt="@product.ProductName"
+                         class="product-image"
+                         onerror="this.src='@placeholderUrl'; this.onerror=null;" />
+
+                    <div class="product-category">
+                        @(product.Category?.CategoryName ?? "N/A")
+                    </div>
+
+                    @{
+                        var mockRating = 3.5m + (product.Price.GetValueOrDefault(0) % 15) / 10.0m;
+                        if (mockRating > 5.0m) { mockRating = 5.0m; }
+                        var mockCount = (int)(product.Price.GetValueOrDefault(0) % 95) + 5;
+                        var mockRatingPercent = (mockRating / 5.0m) * 100;
+                    }
+                    <div class="product-rating">
+                        <div class="stars-outer" title="@mockRating.ToString("F1") dari 5">
+                            <div class="stars-inner" style="width: @mockRatingPercent.ToString("F0")%;">
+                                ★★★★★
+                            </div>
+                            ★★★★★
+                        </div>
+                        <span class="rating-count">(@mockCount)</span>
+                    </div>
+                    <div class="product-name" title="@product.ProductName">
+                        @product.ProductName
+                    </div>
+                    <div class="product-description" title="@(product.ProductDesc ?? "")">
+                        @(!string.IsNullOrEmpty(product.ProductDesc) ? product.ProductDesc : "Deskripsi tidak tersedia.")
+                    </div>
+                    <div class="product-price">
+                        @string.Format(new System.Globalization.CultureInfo("id-ID"), "{0:C0}", product.Price)
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Context.Session.GetString("UserName")))
+                    {
+                        @if (product.Stock.GetValueOrDefault(0) > 0)
+                        {
+                            <form asp-controller="Cart" asp-action="AddToCart" method="post">
+                                <input type="hidden" name="idProduct" value="@product.IdProduct" />
+                                <button type="submit" class="btn-add-cart">
+                                   Tambah ke Keranjang
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <button class="btn-add-cart" disabled title="Stok produk ini telah habis">
+                                Stok Habis
+                            </button>
+                        }
+                    }
+                    else
+                    {
+                        <button class="btn-add-cart" disabled title="Silakan login terlebih dahulu">
+                             Login untuk Belanja
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">📦</div>
+            <div class="empty-state-text">
+                @if (ViewBag.ErrorMessage == null)
+                {
+                    <text>Belum ada produk untuk ditampilkan</text>
+                }
+            </div>
+        </div>
+    }
+</div>

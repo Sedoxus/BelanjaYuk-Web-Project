@@ -1,0 +1,141 @@
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "Masuk - BelanjaYuk";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/auth.css" />
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-info">
+            <h2>BelanjaYuk<br />Lebih fun, lebih cepat</h2>
+            <p>Belanja online jadi lebih mudah dan menyenangkan. Dapatkan produk terbaik dengan harga terbaik hanya di BelanjaYuk.</p>
+        </div>
+        <div class="auth-form">
+            <h1>Hai, selamat datang kembali 👋</h1>
+            <p>Masuk pakai alamat email/No. HP yang terdaftar.</p>
+
+            @if (ViewData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger">
+                    @ViewData["ErrorMessage"]
+                </div>
+            }
+
+            <form asp-action="Login" method="post" id="loginForm">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="form-group">
+                    <label asp-for="EmailOrPhone">Email/No. HP</label>
+                    <input asp-for="EmailOrPhone"
+                           class="form-control"
+                           placeholder="contoh@mail.com atau 08123456789"
+                           autocomplete="username"
+                           id="emailOrPhone" />
+                    <span asp-validation-for="EmailOrPhone" class="text-danger" id="emailOrPhoneError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password">Kata Sandi</label>
+                    <div class="password-toggle">
+                        <input asp-for="Password"
+                               type="password"
+                               class="form-control"
+                               placeholder="Masukkan kata sandi Anda"
+                               autocomplete="current-password"
+                               id="password" />
+                        <span class="password-toggle-icon" onclick="togglePassword('password')">👁️</span>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger" id="passwordError"></span>
+                </div>
+
+                <div class="form-group mt-3">
+                    <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+                </div>
+
+                <div class="text-center mt-3">
+                    <p>Belum punya akun? <a asp-action="Register">Daftar sekarang</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            if (field.type === 'password') {
+                field.type = 'text';
+            } else {
+                field.type = 'password';
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            let isValid = true;
+
+            document.getElementById('emailOrPhoneError').textContent = '';
+            document.getElementById('passwordError').textContent = '';
+
+            const emailOrPhone = document.getElementById('emailOrPhone').value.trim();
+            if (!emailOrPhone) {
+                document.getElementById('emailOrPhoneError').textContent = 'Email atau nomor HP wajib diisi.';
+                isValid = false;
+            }
+
+            const password = document.getElementById('password').value;
+            if (!password) {
+                document.getElementById('passwordError').textContent = 'Kata sandi wajib diisi.';
+                isValid = false;
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+            }
+        });
+
+        window.addEventListener('load', function() {
+            const rememberMe = localStorage.getItem('rememberMe');
+            const savedEmail = localStorage.getItem('savedEmail');
+
+            if (rememberMe === 'true' && savedEmail) {
+                document.getElementById('emailOrPhone').value = savedEmail;
+                document.getElementById('rememberMe').checked = true;
+            }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function() {
+            const rememberMeChecked = document.getElementById('rememberMe').checked;
+            const emailOrPhone = document.getElementById('emailOrPhone').value;
+
+            if (rememberMeChecked) {
+                localStorage.setItem('rememberMe', 'true');
+                localStorage.setItem('savedEmail', emailOrPhone);
+            } else {
+                localStorage.removeItem('rememberMe');
+                localStorage.removeItem('savedEmail');
+            }
+        });
+    </script>
+
+    <style>
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-danger {
+            background-color: #fee;
+            color: #c53030;
+            border: 1px solid #fc8181;
+        }
+    </style>
+</body>
+</html>

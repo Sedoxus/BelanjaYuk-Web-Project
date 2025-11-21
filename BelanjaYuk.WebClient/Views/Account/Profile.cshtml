@@ -1,0 +1,250 @@
+﻿@model UserProfileViewModel
+@{
+    ViewData["Title"] = "Profil Saya";
+}
+
+<style>
+    .profile-container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .profile-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        gap: 30px;
+    }
+
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        color: #667eea; 
+    }
+
+    .profile-info h2 {
+        margin: 0 0 10px 0;
+        font-size: 32px;
+        font-weight: 700;
+    }
+
+    .profile-info p {
+        margin: 5px 0;
+        opacity: 0.9;
+        font-size: 16px;
+    }
+
+    .profile-content {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        gap: 30px;
+    }
+
+    .profile-sidebar {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        height: fit-content;
+    }
+
+    .sidebar-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 12px 15px;
+            color: #4a5568;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            font-size: 15px;
+        }
+
+            .sidebar-menu a:hover {
+                background: #f7fafc;
+                color: #667eea;
+            }
+
+            .sidebar-menu a.active {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+            }
+
+    .profile-main {
+        background: white;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-title {
+        font-size: 24px;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e5e5e5;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .info-label {
+        font-size: 13px;
+        color: #718096;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-value {
+        font-size: 16px;
+        color: #2d3748;
+        font-weight: 500;
+    }
+
+        .info-value.empty {
+            color: #a0aec0;
+            font-style: italic;
+        }
+
+    .btn-edit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+    .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .alert-success {
+        background-color: #e6ffe6;
+        color: green;
+        border: 1px solid green;
+    }
+
+    .alert-danger {
+        background-color: #fee;
+        color: red;
+        border: 1px solid red;
+    }
+
+    @@media (max-width: 968px) {
+        .profile-content {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-header {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="profile-container">
+    @if (ViewBag.SuccessMessage != null)
+    {
+        <div class="alert alert-success">@ViewBag.SuccessMessage</div>
+    }
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+    }
+
+    <div class="profile-header">
+        <div class="profile-avatar">
+            @((Model?.FullName?.Length > 0 ? Model.FullName : "User").Substring(0, 1))
+        </div>
+        <div class="profile-info">
+            <h2> @(Model?.FullName ?? "User")</h2>
+            <p>📧 @(Model?.Email ?? "-")</p>
+            <p>📱 @(Model?.PhoneNumber ?? "-")</p>
+            <p>@(Model?.Username ?? "-")</p>
+        </div>
+    </div>
+
+    <div class="profile-content">
+        <aside class="profile-sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active">👤 Informasi Akun</a></li>
+                <li><a asp-controller="Order" asp-action="Index">📦 Pesanan Saya</a></li>
+                <li><a asp-controller="Account" asp-action="Logout" style="color: #e53e3e;">🚪 Keluar</a></li>
+            </ul>
+        </aside>
+
+        <main class="profile-main">
+            <h3 class="section-title">Informasi Pribadi</h3>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Nama Lengkap</span>
+                    <span class="info-value">@(Model?.FullName ?? "-")</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Username</span>
+                    <span class="info-value">@(Model?.Username ?? "-")</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email</span>
+                    <span class="info-value">@(Model?.Email ?? "-")</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Nomor HP</span>
+                    <span class="info-value"> @(Model?.PhoneNumber ?? "-")</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Tanggal Lahir</span>
+                    <span class="info-value">@(Model?.DOB?.ToString("dd MMMM yyyy", new System.Globalization.CultureInfo("id-ID")) ?? "-")</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Jenis Kelamin</span>
+                    <span class="info-value">@(Model?.Gender ?? "-")</span>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>

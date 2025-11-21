@@ -1,0 +1,317 @@
+﻿@model RegisterViewModel
+@{
+    ViewData["Title"] = "Buat Akun Baru - BelanjaYuk";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/auth.css" />
+    <style>
+        .password-toggle {
+            position: relative;
+        }
+
+        .password-toggle-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 18px;
+            color: #999;
+            user-select: none;
+        }
+
+            .password-toggle-icon:hover {
+                color: #667eea;
+            }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-danger {
+            background-color: #fee;
+            color: #c53030;
+            border: 1px solid #fc8181;
+        }
+
+        .alert-success {
+            background-color: #efe;
+            color: #2f855a;
+            border: 1px solid #9ae6b4;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 20px 0 15px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .optional-note {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: -10px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container auth-container-register">
+        <div class="auth-form">
+            <h1>Buat akun baru 🎉</h1>
+            <p>Isi data Anda untuk bergabung dengan BelanjaYuk.</p>
+
+            @if (ViewData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger">
+                    @ViewData["ErrorMessage"]
+                </div>
+            }
+
+            @if (ViewData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    @ViewData["SuccessMessage"]
+                </div>
+            }
+
+            <form asp-action="Register" method="post" id="registerForm">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="form-group">
+                    <label asp-for="Firstname">Nama Depan <span style="color: red;">*</span></label>
+                    <input asp-for="Firstname" class="form-control" placeholder="Contoh: Budi" id="firstname" />
+                    <span asp-validation-for="Firstname" class="text-danger" id="firstnameError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="LastName">Nama Belakang (Opsional)</label>
+                    <input asp-for="LastName" class="form-control" placeholder="Contoh: Santoso" id="lastname" />
+                    <span asp-validation-for="LastName" class="text-danger" id="lastnameError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Username">Username <span style="color: red;">*</span></label>
+                    <input asp-for="Username" class="form-control" placeholder="username_unik" id="username" maxlength="30" />
+                    <span asp-validation-for="Username" class="text-danger" id="usernameError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Email">Email <span style="color: red;">*</span></label>
+                    <input asp-for="Email" type="email" class="form-control" placeholder="contoh@mail.com" id="email" />
+                    <span asp-validation-for="Email" class="text-danger" id="emailError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="PhoneNumber">No. HP <span style="color: red;">*</span></label>
+                    <input asp-for="PhoneNumber" class="form-control" placeholder="08123456789" id="phoneNumber" maxlength="13" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger" id="phoneNumberError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password">Kata Sandi <span style="color: red;">*</span></label>
+                    <div class="password-toggle">
+                        <input asp-for="Password" type="password" class="form-control" placeholder="Minimal 8 karakter" id="password" />
+                        <span class="password-toggle-icon" onclick="togglePassword('password', this)">👁️</span>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger" id="passwordError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ConfirmPassword">Konfirmasi Sandi <span style="color: red;">*</span></label>
+                    <div class="password-toggle">
+                        <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Ketik ulang kata sandi" id="confirmPassword" />
+                        <span class="password-toggle-icon" onclick="togglePassword('confirmPassword', this)">👁️</span>
+                    </div>
+                    <span asp-validation-for="ConfirmPassword" class="text-danger" id="confirmPasswordError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="DOB">Tanggal Lahir <span style="color: red;">*</span></label>
+                    <input asp-for="DOB" type="date" class="form-control" id="dob" />
+                    <span asp-validation-for="DOB" class="text-danger" id="dobError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="IdGender">Jenis Kelamin <span style="color: red;">*</span></label>
+                    <select asp-for="IdGender" class="form-control" id="gender">
+                        <option value="">Pilih Jenis Kelamin</option>
+                        <option value="GEN001">Laki-Laki</option>
+                        <option value="GEN002">Perempuan</option>
+                    </select>
+                    <span asp-validation-for="IdGender" class="text-danger" id="genderError"></span>
+                </div>
+
+                <h3 class="section-title">Alamat Utama (Opsional)</h3>
+                <p class="optional-note">Provinsi/Kota/Kecamatan harus diisi jika alamat ingin disimpan.</p>
+
+                <div class="form-group">
+                    <label asp-for="AlamatLengkap">Alamat Lengkap</label>
+                    <textarea asp-for="AlamatLengkap" class="form-control" placeholder="Jl. Contoh No. 123, RT/RW 01/02" id="alamatLengkap" rows="3" style="resize: vertical;"></textarea>
+                    <span asp-validation-for="AlamatLengkap" class="text-danger" id="alamatError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Provinsi">Provinsi</label>
+                    <input asp-for="Provinsi" class="form-control" placeholder="Contoh: Jawa Barat" id="provinsi" />
+                    <span asp-validation-for="Provinsi" class="text-danger" id="provinsiError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Kota">Kota/Kabupaten</label>
+                    <input asp-for="Kota" class="form-control" placeholder="Contoh: Bandung" id="kota" />
+                    <span asp-validation-for="Kota" class="text-danger" id="kotaError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Kecamatan">Kecamatan</label>
+                    <input asp-for="Kecamatan" class="form-control" placeholder="Contoh: Coblong" id="kecamatan" />
+                    <span asp-validation-for="Kecamatan" class="text-danger" id="kecamatanError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="KodePos">Kode Pos</label>
+                    <input asp-for="KodePos" class="form-control" placeholder="12345" id="kodePos" maxlength="5" />
+                    <span asp-validation-for="KodePos" class="text-danger" id="kodePosError"></span>
+                </div>
+
+                <div class="form-group mt-3">
+                    <button type="submit" class="btn btn-primary btn-block">Buat Akun</button>
+                </div>
+
+                <div class="text-center mt-3">
+                    <p>Sudah punya akun? <a asp-action="Login">Masuk</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+        // Set tanggal lahir max ke hari ini dan default 13 tahun yang lalu
+        document.addEventListener('DOMContentLoaded', function() {
+            const dobInput = document.getElementById('dob');
+            const today = new Date();
+
+            // Set max date ke hari ini (mencegah memilih tanggal di masa depan)
+            const maxDate = today.toISOString().split('T')[0];
+            dobInput.setAttribute('max', maxDate);
+
+            // Set default value ke 13 tahun yang lalu jika belum ada value
+            // Ini sudah menyelesaikan masalah "01/01/0001" Anda
+           if (!dobInput.value || dobInput.value === '0001-01-01') {
+                const defaultDate = new Date();
+                defaultDate.setFullYear(defaultDate.getFullYear() - 13);
+                dobInput.value = defaultDate.toISOString().split('T')[0];
+            }
+        });
+
+        // Toggle password visibility
+        function togglePassword(fieldId, iconElement) {
+            const field = document.getElementById(fieldId);
+            if (field.type === 'password') {
+                field.type = 'text';
+                iconElement.textContent = '🙈';
+            } else {
+                field.type = 'password';
+                iconElement.textContent = '👁️';
+            }
+        }
+
+        // Client-side validation tambahan
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            let isValid = true;
+
+            // --- AWAL PERBAIKAN: Validasi umur minimal 13 tahun ---
+            const dobValue = document.getElementById('dob').value;
+            const dobError = document.getElementById('dobError');
+
+            if (dobValue) {
+                const birthDate = new Date(dobValue);
+                const today = new Date();
+
+                // Buat tanggal batas, yaitu 13 tahun yang lalu
+                const thirteenYearsAgo = new Date();
+                thirteenYearsAgo.setFullYear(today.getFullYear() - 13);
+
+                // Jika tanggal lahir LEBIH BARU dari 13 tahun lalu, berarti belum 13 tahun.
+                if (birthDate > thirteenYearsAgo) {
+                    dobError.textContent = 'Anda harus berusia minimal 13 tahun.';
+                    dobError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    dobError.style.display = 'none';
+                }
+            }
+            // --- AKHIR PERBAIKAN ---
+
+            // Validasi alamat jika diisi (Kode Anda sebelumnya, sudah benar)
+            const alamat = document.getElementById('alamatLengkap').value.trim();
+            const provinsiError = document.getElementById('provinsiError');
+            const kotaError = document.getElementById('kotaError');
+            const kecamatanError = document.getElementById('kecamatanError');
+
+            // Bersihkan error alamat sebelumnya
+            provinsiError.style.display = 'none';
+            kotaError.style.display = 'none';
+            kecamatanError.style.display = 'none';
+
+            if (alamat) {
+                const provinsi = document.getElementById('provinsi').value.trim();
+                const kota = document.getElementById('kota').value.trim();
+                const kecamatan = document.getElementById('kecamatan').value.trim();
+
+                if (!provinsi) {
+                    provinsiError.textContent = 'Provinsi wajib diisi jika alamat diisi.';
+                    provinsiError.style.display = 'block';
+                    isValid = false;
+                }
+
+                if (!kota) {
+                    kotaError.textContent = 'Kota/Kabupaten wajib diisi jika alamat diisi.';
+                    kotaError.style.display = 'block';
+                    isValid = false;
+                }
+
+                if (!kecamatan) {
+                    kecamatanError.textContent = 'Kecamatan wajib diisi jika alamat diisi.';
+                    kecamatanError.style.display = 'block';
+                    isValid = false;
+                }
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+            }
+        });
+
+        // Clear custom error messages on input
+        ['dob', 'provinsi', 'kota', 'kecamatan'].forEach(function(inputId) {
+            const inputElement = document.getElementById(inputId);
+            if (inputElement) {
+                inputElement.addEventListener('input', function() {
+                    const errorElement = document.getElementById(inputId + 'Error');
+                    if (errorElement) {
+                        errorElement.style.display = 'none';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - BelanjaYuk</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="navbar-container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <div class="logo">
+                        <span class="logo-icon">🛍️</span>
+                        <span class="logo-text">BelanjaYuk</span>
+                    </div>
+                </a>
+
+                <div class="search-container">
+                    <form asp-controller="Home" asp-action="Index" method="get" class="search-form">
+                        <input type="text"
+                               name="search"
+                               class="search-input"
+                               placeholder="Cari barang apa? (masak, sepatu, headset, kopi)"
+                               value="@ViewBag.SearchQuery" />
+                        <button type="submit" class="search-button">Cari</button>
+                    </form>
+                </div>
+
+                <div class="navbar-actions">
+                    @if (!string.IsNullOrEmpty(HttpContextAccessor.HttpContext?.Session.GetString("UserName")))
+                    {
+                        @if (!string.IsNullOrEmpty(HttpContextAccessor.HttpContext?.Session.GetString("SellerName")))
+                        {
+                            <a asp-controller="Seller" asp-action="Dashboard" class="nav-link seller-link">
+                                <span class="nav-icon">🏪</span>
+                                <span>@HttpContextAccessor.HttpContext?.Session.GetString("SellerName")</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Seller" asp-action="RegisterSeller" class="nav-link seller-link">
+                                <span class="nav-icon">📦</span>
+                                <span>Daftar Penjual</span>
+                            </a>
+                        }
+
+                        <div class="user-dropdown">
+                            <button class="user-button" type="button">
+                                <span class="user-icon">👤</span>
+                                <span>@HttpContextAccessor.HttpContext?.Session.GetString("UserName")</span>
+                            </button>
+                            <div class="dropdown-menu">
+                                <div class="dropdown-header">
+                                    <div class="user-avatar">👋</div>
+                                    <div class="user-greeting">
+                                        <div class="greeting-text">Halo, @HttpContextAccessor.HttpContext?.Session.GetString("UserName")</div>
+                                    </div>
+                                </div>
+                                <div class="dropdown-divider"></div>
+                                <a asp-controller="Account" asp-action="Profile" class="dropdown-item">Profil</a>
+                                <a asp-controller="Order" asp-action="Index" class="dropdown-item">Lihat Pesanan</a>
+                                <a asp-controller="Cart" asp-action="Index" class="dropdown-item">Keranjang</a>
+                                <div class="dropdown-divider"></div>
+                                <a asp-controller="Account" asp-action="Logout" class="dropdown-item logout-btn">Keluar</a>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="nav-link">
+                            <span class="nav-icon">🔑</span>
+                            <span>Masuk</span>
+                        </a>
+                        <a asp-controller="Account" asp-action="Register" class="btn-primary-nav">Daftar</a>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main">
+        @RenderBody()
+    </main>
+
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userButton = document.querySelector('.user-button');
+            const dropdownMenu = document.querySelector('.dropdown-menu');
+
+            if (userButton && dropdownMenu) {
+                userButton.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    dropdownMenu.classList.toggle('show');
+                });
+
+                document.addEventListener('click', function() {
+                    dropdownMenu.classList.remove('show');
+                });
+
+                dropdownMenu.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                });
+            }
+        });
+    </script>
+</body>
+</html>

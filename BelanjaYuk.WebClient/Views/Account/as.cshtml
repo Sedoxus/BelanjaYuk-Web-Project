@@ -1,0 +1,293 @@
+﻿@{
+    ViewData["Title"] = "Pengaturan";
+}
+
+<style>
+    .settings-container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .settings-header {
+        margin-bottom: 30px;
+    }
+
+        .settings-header h2 {
+            font-size: 32px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+    .settings-content {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        gap: 30px;
+    }
+
+    .settings-sidebar {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        height: fit-content;
+    }
+
+    .sidebar-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 12px 15px;
+            color: #4a5568;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            font-size: 15px;
+        }
+
+            .sidebar-menu a:hover {
+                background: #f7fafc;
+                color: #667eea;
+            }
+
+            .sidebar-menu a.active {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+            }
+
+    .settings-main {
+        background: white;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-title {
+        font-size: 24px;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e5e5e5;
+    }
+
+    .setting-item {
+        padding: 20px 0;
+        border-bottom: 1px solid #e5e5e5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+    .setting-info h4 {
+        font-size: 16px;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 5px;
+    }
+
+    .setting-info p {
+        font-size: 14px;
+        color: #718096;
+        margin: 0;
+    }
+
+    .btn-change {
+        background: #667eea;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .btn-change:hover {
+            background: #764ba2;
+        }
+
+    .toggle-switch {
+        position: relative;
+        width: 50px;
+        height: 26px;
+    }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #cbd5e0;
+        transition: .4s;
+        border-radius: 34px;
+    }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+    input:checked + .toggle-slider {
+        background-color: #667eea;
+    }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+    @@media (max-width: 968px) {
+        .settings-content
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    }
+</style>
+
+<div class="settings-container">
+    <div class="settings-header">
+        <h2>Pengaturan</h2>
+    </div>
+
+    <div class="settings-content">
+        <aside class="settings-sidebar">
+            <ul class="sidebar-menu">
+                <li><a asp-controller="Account" asp-action="Profile">👤 Informasi Akun</a></li>
+                <li><a asp-controller="Order" asp-action="Index">📦 Pesanan Saya</a></li>
+                <li><a asp-controller="Account" asp-action="Address">📍 Alamat Saya</a></li>
+                <li><a href="#" class="active">⚙️ Pengaturan</a></li>
+                <li><a asp-controller="Account" asp-action="Logout" style="color: #e53e3e;">🚪 Keluar</a></li>
+            </ul>
+        </aside>
+
+        <main class="settings-main">
+            <h3 class="section-title">Keamanan Akun</h3>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Kata Sandi</h4>
+                    <p>Terakhir diubah 30 hari yang lalu</p>
+                </div>
+                <button class="btn-change">Ubah Sandi</button>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Autentikasi Dua Faktor</h4>
+                    <p>Tambahkan lapisan keamanan ekstra</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <h3 class="section-title" style="margin-top: 40px;">Notifikasi</h3>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Email Promosi</h4>
+                    <p>Dapatkan informasi promo dan penawaran spesial</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Notifikasi Pesanan</h4>
+                    <p>Update status pesanan via email</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Notifikasi Push</h4>
+                    <p>Terima notifikasi langsung di browser</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <h3 class="section-title" style="margin-top: 40px;">Privasi</h3>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Riwayat Belanja</h4>
+                    <p>Tampilkan rekomendasi berdasarkan riwayat</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Data Analytics</h4>
+                    <p>Bantu kami meningkatkan layanan</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <h3 class="section-title" style="margin-top: 40px;">Akun</h3>
+
+            <div class="setting-item">
+                <div class="setting-info">
+                    <h4>Hapus Akun</h4>
+                    <p style="color: #e53e3e;">Tindakan ini tidak dapat dibatalkan</p>
+                </div>
+                <button class="btn-change" style="background: #e53e3e;" onclick="confirmDelete()">Hapus Akun</button>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    function confirmDelete() {
+        if (confirm('Apakah Anda yakin ingin menghapus akun? Tindakan ini tidak dapat dibatalkan!')) {
+            // TODO: Implement delete account API call
+            alert('Fitur ini akan segera tersedia.');
+        }
+    }
+</script>

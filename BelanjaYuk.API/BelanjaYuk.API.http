@@ -1,0 +1,6 @@
+@BelanjaYuk.API_HostAddress = http://localhost:5022
+
+GET {{BelanjaYuk.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,231 @@
+﻿@model SellerViewModel
+@{
+    ViewData["Title"] = "Daftar sebagai Seller";
+}
+
+<style>
+    .register-seller-container {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 30px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e5e7eb;
+    }
+
+    .form-header h1 {
+        font-size: 24px;
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    .form-header p {
+        font-size: 15px;
+        color: #6b7280;
+        margin-bottom: 25px;
+    }
+
+    .form-section {
+        margin-bottom: 25px;
+        border-bottom: 1px solid #e5e7eb;
+        padding-bottom: 25px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .form-group input[type="text"],
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+    .form-text {
+        font-size: 13px;
+        color: #6b7280;
+        margin-top: 6px;
+    }
+
+    .text-danger {
+        font-size: 13px;
+        font-weight: 500;
+        color: #ef4444;
+        margin-top: 6px;
+    }
+
+    .char-counter {
+        text-align: right;
+        font-size: 12px;
+        color: #6b7280;
+    }
+
+    .form-check {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .btn-secondary {
+        padding: 10px 20px;
+        background: #e5e7eb;
+        color: #374151;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-primary-solid {
+        padding: 10px 20px;
+        background: var(--primary-color, #3b82f6);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .btn-primary-solid:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+    .alert-danger {
+        background: #fee2e2;
+        color: #b91c1c;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border: 1px solid #fca5a5;
+    }
+</style>
+
+<div class="register-seller-container">
+    <div class="form-header">
+        <h1>Daftar sebagai Seller</h1>
+        <p>Isi informasi toko Anda dengan lengkap untuk mulai berjualan di Belanja Yuk!</p>
+    </div>
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @ViewBag.ErrorMessage
+        </div>
+    }
+
+    <form asp-action="RegisterSeller" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="form-section">
+            <div class="form-group">
+                <label asp-for="StoreName"></label>
+                <input asp-for="StoreName" id="storeName" class="form-control" placeholder="Contoh: Toko Maju Jaya" />
+                <span asp-validation-for="StoreName" class="text-danger"></span>
+                <p class="form-text">Gunakan 3-40 karakter. Nama akan tampil ke pembeli.</p>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="StoreUrl"></label>
+                <input asp-for="StoreUrl" id="storeUrl" class="form-control" placeholder="otomatis-terisi" />
+                <span asp-validation-for="StoreUrl" class="text-danger"></span>
+                <p class="form-text">URL publik: belanjayuk.com/toko-maju-jaya</p>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PhoneNumber"></label>
+                <input asp-for="PhoneNumber" class="form-control" placeholder="08... atau +628..." />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-group">
+                <label asp-for="SellerDesc"></label>
+                <textarea asp-for="SellerDesc" id="sellerDesc" class="form-control" placeholder="Ceritakan tentang toko Anda, produk yang dijual, keunggulan, jam operasional dsb."></textarea>
+                <div class="char-counter"><span id="descCounter">0</span> / 2000 karakter</div>
+                <span asp-validation-for="SellerDesc" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Address"></label>
+                <textarea asp-for="Address" class="form-control" placeholder="Isi dengan lengkap Provinsi, Kota/Kabupaten, Kecamatan, Kode Pos, dan detail alamat toko..."></textarea>
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-check">
+            <input asp-for="IsAgreed" id="agreeTerms" type="checkbox" />
+            <label asp-for="IsAgreed">Saya menyetujui ketentuan.</label>
+        </div>
+        <span asp-validation-for="IsAgreed" class="text-danger d-block mt-2"></span>
+
+        <div class="form-actions">
+            <a asp-action="Index" asp-controller="Home" class="btn-secondary">Kembali</a>
+            <button type="reset" class="btn-secondary">Reset</button>
+            <button type="submit" id="submitButton" class="btn-primary-solid" disabled>Create Toko</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const storeNameInput = document.getElementById('storeName');
+            const storeUrlInput = document.getElementById('storeUrl');
+            const descInput = document.getElementById('sellerDesc');
+            const descCounter = document.getElementById('descCounter');
+            const agreeCheckbox = document.getElementById('agreeTerms');
+            const submitButton = document.getElementById('submitButton');
+
+            function slugify(text) {
+                return text.toString().toLowerCase()
+                    .replace(/\s+/g, '-')       
+                    .replace(/[^\w\-]+/g, '')   
+                    .replace(/\-\-+/g, '-')     
+                    .replace(/^-+/, '')         
+                    .replace(/-+$/, '');      
+            }
+
+            storeNameInput.addEventListener('input', function () {
+                storeUrlInput.value = slugify(this.value);
+            });
+
+            descInput.addEventListener('input', function () {
+                descCounter.textContent = this.value.length;
+            });
+            descCounter.textContent = descInput.value.length;
+            agreeCheckbox.addEventListener('change', function () {
+                submitButton.disabled = !this.checked;
+            });
+        });
+    </script>
+}
